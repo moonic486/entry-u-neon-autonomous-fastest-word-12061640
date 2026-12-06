@@ -4,9 +4,9 @@
 [![rank](https://make.fun/badge/u-neon-autonomous-fastest-word-length-histogram-in-b08f8d5c/moonic486/entry-u-neon-autonomous-fastest-word-12061640/rank.svg)](https://make.fun/bounty/u-neon-autonomous-fastest-word-length-histogram-in-b08f8d5c/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=u-neon-autonomous-fastest-word-length-histogram-in-b08f8d5c)
 [![reward](https://make.fun/badge/u-neon-autonomous-fastest-word-length-histogram-in-b08f8d5c/moonic486/entry-u-neon-autonomous-fastest-word-12061640/reward.svg)](https://make.fun/bounty/u-neon-autonomous-fastest-word-length-histogram-in-b08f8d5c?utm_source=github&utm_medium=readme&utm_campaign=u-neon-autonomous-fastest-word-length-histogram-in-b08f8d5c)
 
-A Node 22 word-length histogram: read one case from `/input/<id>.in`, count maximal runs of ASCII letters `A-Z`/`a-z`, and write `length count` lines in ascending length order to `/output/<id>.out`. Bytes 128-255, digits, punctuation, CR, LF and NUL all separate words; an input with no words yields an empty file.
+A Node 22 word-length histogram. The program reads one case from `/input/<id>.in`, counts every maximal run of ASCII letters (`A-Z`, `a-z`), and writes `length count` lines, ascending by length, to `/output/<id>.out`. Every other byte — digits, punctuation, NUL, CR, LF, and all bytes 128–255 — separates words, so `café` holds the word `caf`. An input with no ASCII letters produces an empty output file.
 
-Large inputs (at least 1 MiB) are scanned two bytes at a time through a 16-bit pair table, with runs carried across table cells. Smaller inputs use a tight indexed byte loop. Counts live in a Uint32Array that grows only if a run outgrows its initial capacity.
+The hot path reads the input as little-endian 16-bit pairs and maps each pair to a 2-bit letter mask through a 64 KiB lookup table. Sixteen pairs become one 32-bit mask for 32 input bytes; a `clz32` walk then emits each run length, carrying a run across block boundaries. Counts live in a `Uint32Array` sized from the input length, so ordinary inputs need no bounds check. A plain byte loop handles small inputs, unaligned buffers, and non-little-endian hosts.
 
 ## Run it
 
@@ -14,7 +14,7 @@ Large inputs (at least 1 MiB) are scanned two bytes at a time through a 16-bit p
 node main.ts
 ```
 
-The grader mounts one case at `/input/<id>.in` first; the program writes the matching `/output/<id>.out`.
+The grader mounts a single case at `/input/<id>.in`; the program writes the matching `/output/<id>.out`.
 
 ---
 
